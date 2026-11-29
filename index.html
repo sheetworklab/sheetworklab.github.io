@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SheetWork Lab — zero-macro Excel templates for inventory, pricing and ops</title>
+<meta name="description" content="Free Excel calculator for safety stock, reorder points and order quantities — ten SKUs, no macros, works in Google Sheets. Paid templates for sellers, cafes and warehouse teams.">
+<meta name="theme-color" content="#16233f">
+<meta property="og:title" content="SheetWork Lab — zero-macro Excel templates">
+<meta property="og:description" content="Free 10-SKU safety stock and reorder point calculator. Templates for landed cost, Etsy pricing, FBA ROAS and warehouse KPIs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sheetworklab.github.io/">
+<meta property="og:image" content="https://sheetworklab.github.io/assets/screenshot_calculator.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316233f'/%3E%3Crect x='20' y='20' width='60' height='60' rx='12' fill='%23fff4e0'/%3E%3Crect x='29' y='52' width='10' height='18' rx='3' fill='%231a2e4f'/%3E%3Crect x='45' y='42' width='10' height='28' rx='3' fill='%231a2e4f'/%3E%3Crect x='61' y='30' width='10' height='40' rx='3' fill='%23fcb03e'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#16233f; --navy-2:#1d3b62; --navy-3:#122036;
+  --ink:#101c30; --body:#41506a; --muted:#6d7c94;
+  --gold:#f7b13c; --gold-d:#e39a22; --gold-soft:#fdf1dc;
+  --cream:#fff4e0; --paper:#f6f8fb; --line:#e4e9f1; --white:#fff;
+  --shadow:0 18px 40px -18px rgba(16,28,48,.35);
+  --radius:16px;
+  --wrap:1140px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--body);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Liberation Sans","Noto Sans",Arial,sans-serif;
+  font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{color:var(--ink);line-height:1.18;margin:0;letter-spacing:-.02em;font-weight:800}
+h1{font-size:clamp(1.95rem,3.9vw,3.1rem)}
+h2{font-size:clamp(1.55rem,2.9vw,2.2rem)}
+h3{font-size:1.06rem;letter-spacing:-.01em}
+p{margin:0}
+p code{font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.86em;background:#eef3f9;border-radius:5px;padding:.04em .28em;color:#26354f}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.6rem;font-size:.76rem;font-weight:800;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+}
+.eyebrow::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--gold)}
+.eyebrow.dark{color:#b9772a}
+.eyebrow.dark::before{background:#b9772a}
+
+/* ---------- header ---------- */
+header{
+  position:sticky;top:0;z-index:20;background:rgba(22,35,63,.94);
+  backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid rgba(255,255,255,.08);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:68px}
+.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{color:#fff;font-size:1.02rem;letter-spacing:-.01em}
+.nav-links{display:flex;align-items:center;gap:1.6rem}
+.nav-links a{color:#c9d6e8;text-decoration:none;font-size:.92rem;font-weight:600}
+.nav-links a:hover{color:#fff}
+.nav-cta{
+  background:var(--gold);color:#3a2a08!important;padding:.55rem 1rem;border-radius:999px;
+  font-weight:800!important;font-size:.88rem!important;
+}
+.nav-cta:hover{background:#ffc25c}
+@media(max-width:760px){.nav-links a:not(.nav-cta){display:none}}
+
+/* ---------- hero ---------- */
+.hero{
+  background:
+    repeating-linear-gradient(122deg,rgba(255,255,255,.045) 0 22px,transparent 22px 70px),
+    linear-gradient(160deg,#122036 0%,#16233f 42%,#1d3b62 100%);
+  color:#dfe7f3;padding:clamp(3rem,6vw,5.2rem) 0 clamp(3rem,6vw,4.6rem);
+  overflow:hidden;position:relative;
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -10% -55% 55%;height:380px;
+  background:radial-gradient(closest-side,rgba(247,177,60,.28),transparent 70%);pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.02fr 1.16fr;gap:clamp(1.6rem,4vw,3.4rem);align-items:center;position:relative}
+.hero-grid>*,.formula-grid>*{min-width:0}
+.hero h1{color:#fff;margin:1rem 0 0}
+.hero h1 em{font-style:normal;color:var(--gold);display:block}
+.hero p.lede{margin-top:1.15rem;font-size:clamp(1rem,1.5vw,1.13rem);color:#c6d4e6;max-width:36ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.9rem}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;text-decoration:none;font-weight:800;
+  border-radius:999px;padding:.9rem 1.35rem;font-size:.97rem;border:1px solid transparent;
+  transition:transform .15s ease,background .15s ease,border-color .15s ease;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:#3a2a08;box-shadow:0 10px 24px -12px rgba(247,177,60,.9)}
+.btn-gold:hover{background:#ffc25c}
+.btn-ghost{border-color:rgba(255,255,255,.32);color:#eaf1fa}
+.btn-ghost:hover{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.06)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:.45rem .9rem;margin-top:1.5rem;font-size:.85rem;color:#9fb2cb}
+.hero-meta span{display:inline-flex;align-items:center;gap:.45rem}
+.hero-meta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.shot{
+  position:relative;border-radius:14px;overflow:hidden;background:#fff;
+  box-shadow:0 30px 60px -28px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.18);
+}
+.shot img{width:100%;height:auto}
+.shot-wrap figcaption{
+  font-size:.78rem;color:#9fb2cb;margin-top:.85rem;padding:0 .2rem;text-align:right;line-height:1.5;
+}
+@media(max-width:880px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero p.lede{max-width:none}
+  .shot{order:-1;margin-bottom:.4rem}
+  .shot-wrap figcaption{text-align:left}
+}
+
+/* ---------- sections ---------- */
+section{padding:clamp(3rem,6vw,4.8rem) 0}
+.sec-head{max-width:44rem}
+.sec-head h2{margin:.8rem 0 0}
+.sec-head p{margin-top:.85rem;font-size:1.02rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:1.1rem;margin-top:2.4rem}
+.card{
+  background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem 1.35rem;display:flex;flex-direction:column;gap:.55rem;
+}
+.card .num{
+  width:30px;height:30px;border-radius:9px;background:var(--cream);color:#8a5a12;
+  display:grid;place-items:center;font-weight:800;font-size:.85rem;
+}
+.card h3{margin-top:.15rem}
+.card p{font-size:.94rem;color:var(--body)}
+.card code{display:block;font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.74rem;line-height:1.55;letter-spacing:-.02em;background:#f2f6fb;border-radius:7px;padding:.55rem .6rem;color:#26354f;overflow-wrap:anywhere}
+
+/* formulas band */
+.formulas{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.formula-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1.8rem,4vw,3.4rem);align-items:start}
+pre{
+  margin:1.6rem 0 0;background:var(--navy);color:#e8eefa;border-radius:14px;padding:1.3rem 1.4rem;
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;font-size:.79rem;line-height:1.9;
+  overflow-x:auto;max-width:100%;white-space:pre-wrap;-webkit-overflow-scrolling:touch;
+}
+pre b{color:var(--gold);font-weight:700}
+.note{
+  background:var(--cream);border:1px solid #f3d9ae;border-radius:14px;padding:1.35rem 1.4rem;margin-top:1.6rem;
+}
+.note h3{margin-bottom:.45rem}
+.note p{font-size:.94rem}
+.stat-list{list-style:none;padding:0;margin:1.4rem 0 0;display:grid;gap:.9rem}
+.stat-list li{display:flex;gap:.75rem;font-size:.95rem}
+.stat-list li::before{
+  content:"";flex:none;width:20px;height:20px;margin-top:.15rem;border-radius:50%;
+  background:var(--gold-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9772a' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px 12px no-repeat;
+  border:1px solid #f0d3a3;
+}
+@media(max-width:880px){.formula-grid{grid-template-columns:1fr}}
+
+/* lineup */
+.lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:1.15rem;margin-top:2.4rem}
+.tool{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.4rem;
+  display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:inherit;
+  transition:box-shadow .18s ease,transform .18s ease,border-color .18s ease;
+}
+.tool:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#cfd9e8}
+.tool.free{border-color:var(--gold);background:linear-gradient(180deg,#fffdf8,#fff);box-shadow:0 12px 30px -20px rgba(227,154,34,.7)}
+.tool .top{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.price{
+  font-size:.8rem;font-weight:800;letter-spacing:.04em;padding:.24rem .6rem;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);color:#33425c;white-space:nowrap;
+}
+.price.free{background:var(--gold);border-color:var(--gold);color:#3a2a08}
+.tool h3{font-size:1rem;line-height:1.35}
+.tool p{font-size:.9rem;color:var(--body)}
+.tool .go{margin-top:auto;padding-top:.7rem;font-size:.84rem;font-weight:800;color:#9a6414}
+.tool.more{background:transparent;border:1px dashed #c8d4e4;justify-content:center;align-items:flex-start;text-align:left}
+.tool.more h3{color:#2b3a55}
+.tool.more p{color:#5b6a83}
+.tool.more:hover{border-style:solid;background:#fff}
+.tool .go::after{content:" ↗"}
+.tool.free .go{color:#8a5a12}
+
+/* why */
+.why{background:var(--navy);color:#c9d6e8;background-image:repeating-linear-gradient(122deg,rgba(255,255,255,.04) 0 22px,transparent 22px 70px)}
+.why h2{color:#fff}
+.why .sec-head p{color:#b8c8dd}
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(246px,1fr));gap:1.5rem 2rem;margin-top:2.4rem}
+.why-item h3{color:#fff;font-size:1rem;display:flex;gap:.6rem;align-items:flex-start;min-height:2.85rem}
+.why-item h3 svg{flex:none;width:20px;height:20px;margin-top:.15rem}
+.why-item p{font-size:.94rem;color:#b8c8dd;margin-top:.5rem}
+
+@media(max-width:600px){.why-item h3{min-height:0}}
+
+/* cta */
+.cta{
+  background:
+    repeating-linear-gradient(122deg,rgba(255,255,255,.05) 0 22px,transparent 22px 70px),
+    linear-gradient(140deg,#1d3b62,#16233f 70%);
+  border-radius:20px;padding:clamp(2rem,4.5vw,3.2rem);color:#dfe7f3;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.6rem;
+  box-shadow:var(--shadow);
+}
+.cta h2{color:#fff;max-width:22ch}
+.cta p{margin-top:.7rem;color:#bccbdf;font-size:.98rem}
+.cta .btn-gold{box-shadow:none}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:2.6rem 0 3rem;font-size:.88rem;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;gap:1.4rem;justify-content:space-between;align-items:flex-start}
+.foot .brand b{color:var(--ink)}
+.foot-links{display:flex;flex-wrap:wrap;gap:.5rem 1.3rem}
+.foot a{color:#41506a;text-decoration:none;font-weight:600}
+.foot a:hover{color:var(--ink);text-decoration:underline}
+.small{margin-top:1.6rem;font-size:.8rem;line-height:1.6;color:#6b7a91;max-width:62rem}
+@media(max-width:520px){
+  .hero-actions{gap:.6rem}
+  .hero-actions .btn{flex:1 1 100%;justify-content:center}
+  .hero-meta{gap:.3rem 0;flex-direction:column;align-items:flex-start}
+}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="SheetWork Lab home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d3b62"/><rect x="18" y="18" width="64" height="64" rx="14" fill="#fff4e0"/><rect x="29" y="52" width="11" height="18" rx="3" fill="#1a2e4f"/><rect x="45" y="42" width="11" height="28" rx="3" fill="#1a2e4f"/><rect x="61" y="30" width="11" height="40" rx="3" fill="#fcb03e"/></svg>
+      <b>SheetWork Lab</b>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#free">Free calculator</a>
+      <a href="#lineup">Templates</a>
+      <a href="#why">How the files work</a>
+      <a class="nav-cta" href="https://sheetworklab.gumroad.com">Gumroad&nbsp;↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Free Excel template · 10-SKU calculator · no macros</span>
+        <h1>Your reorder point<br>is someone&rsquo;s guess.<em>This calculates it.</em></h1>
+        <p class="lede">Safety stock, reorder points and order quantities for ten SKUs — four standard formulas, one spreadsheet, nothing to enable.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="https://github.com/sheetworklab/safety-stock-calculator">Download the free calculator</a>
+          <a class="btn btn-ghost" href="https://sheetworklab.gumroad.com/l/safety-stock-rop-mini">Get it on Gumroad</a>
+        </div>
+        <div class="hero-meta">
+          <span>$0, no email required</span>
+          <span>Excel 2016+ / Microsoft 365 / Google Sheets</span>
+        </div>
+      </div>
+      <figure class="shot-wrap" style="margin:0">
+        <div class="shot">
+          <img src="assets/screenshot_calculator.png" alt="The free calculator workbook: ten SKU rows showing safety stock, reorder point, EOQ, order quantity, status and days of supply" width="1140" height="529">
+        </div>
+        <figcaption>Ten sample SKUs &mdash; one stockout, one SKU already covered by an open PO.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="free">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow dark">What the free file answers</span>
+        <h2>Four questions, four formulas, ten SKUs</h2>
+        <p>Type into the light-blue cells. Everything white calculates. Nothing is hidden behind a macro you have to trust.</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <span class="num">1</span>
+          <h3>How much buffer do I hold?</h3>
+          <code>Z × σ demand × √lead time</code>
+          <p>The Z factor comes from a 90 / 95 / 99% service-level dropdown, not from memory.</p>
+        </div>
+        <div class="card">
+          <span class="num">2</span>
+          <h3>When do I order?</h3>
+          <code>(daily demand × lead time) + safety stock</code>
+          <p>Cross the reorder point and the row turns amber on its own.</p>
+        </div>
+        <div class="card">
+          <span class="num">3</span>
+          <h3>How much do I order?</h3>
+          <code>√(2 × annual demand × order cost ÷ holding cost)</code>
+          <p>Then the quantity your policy implies today, with the three assumptions in one editable panel.</p>
+        </div>
+        <div class="card">
+          <span class="num">4</span>
+          <h3>What is already on its way?</h3>
+          <code>on hand + on order  vs  reorder point</code>
+          <p>An <b>On order</b> column, so a SKU covered by an open PO is never ordered twice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="formulas">
+    <div class="wrap formula-grid">
+      <div>
+        <span class="eyebrow dark">The maths, in full</span>
+        <h2 style="margin-top:.8rem">Nothing here needs a macro</h2>
+        <p style="margin-top:.9rem">Every number in the workbook traces back to one of these. Open any white cell and the formula is there — <code>IF</code>, <code>IFERROR</code>, <code>INDEX/MATCH</code>, <code>SQRT</code>, <code>ROUNDUP</code>, <code>MAX</code>, <code>COUNTIF</code>. No add-ins, no external links, no “enable content” bar.</p>
+<pre><b>Safety stock</b>
+  Z × σ demand × √lead time
+
+<b>Reorder point</b>
+  (average daily demand × lead time) + safety stock
+
+<b>EOQ</b>
+  √(2 × annual demand × order cost ÷ holding cost per unit)
+
+<b>Order quantity</b>
+  0  if on hand + on order ≥ reorder point
+  else MAX(EOQ, reorder point + safety stock − (on hand + on order))</pre>
+      </div>
+      <div>
+        <ul class="stat-list">
+          <li>Standard functions only, so the file imports into Google Sheets without breaking.</li>
+          <li>Inputs open, formulas locked: the sheet is protected without a password, so a stray Delete cannot wipe a calculation.</li>
+          <li>Negative quantities are refused as you type; a bad paste turns the cell pink and holds the recommendation back.</li>
+          <li>Ten sample SKUs are filled in, so you can check the formulas against a working file first.</li>
+          <li>No cell holds a dollar sign — switch the number formats and the file is in your currency.</li>
+        </ul>
+        <div class="note">
+          <h3>A stockout showing an order quantity of 0 is not a bug</h3>
+          <p>The shelf is empty today, but an open purchase order already covers the reorder point. Chase that PO’s ETA instead of raising a second order — which is exactly the mistake the On order column exists to prevent.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lineup">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow dark">The lineup</span>
+        <h2>Same formulas, more of the job</h2>
+        <p>Start free. When ten SKUs is not enough, the paid files keep the same calculation and add the log, the scorecard or the dashboard around it.</p>
+      </div>
+      <div class="lineup">
+        <a class="tool free" href="https://github.com/sheetworklab/safety-stock-calculator">
+          <div class="top"><span class="price free">FREE · $0</span></div>
+          <h3>Safety Stock &amp; Reorder Point Mini Calculator</h3>
+          <p>Safety stock, reorder point, EOQ and today’s order quantity for 10 SKUs.</p>
+          <span class="go">Download on GitHub</span>
+        </a>
+        <a class="tool" href="https://sheetworklab.gumroad.com/l/po-shipment-tracker">
+          <div class="top"><span class="price">$7</span></div>
+          <h3>Simple PO, Inventory &amp; Shipment Tracker</h3>
+          <p>Run the day: purchase orders, receipts, dispatches and daily KPIs in one file.</p>
+          <span class="go">View on Gumroad</span>
+        </a>
+        <a class="tool" href="https://sheetworklab.gumroad.com/l/inventory-reorder-lite">
+          <div class="top"><span class="price">$7</span></div>
+          <h3>Beginner Inventory &amp; Reorder Lite</h3>
+          <p>Stock in, stock out and what to reorder next — the first step after a spreadsheet.</p>
+          <span class="go">View on Gumroad</span>
+        </a>
+        <a class="tool" href="https://sheetworklab.gumroad.com/l/landed-cost-margin-calculator">
+          <div class="top"><span class="price">$9</span></div>
+          <h3>Product Landed Cost &amp; Margin Quick Calculator</h3>
+          <p>What a unit really costs once freight, fees and returns are on top of the invoice.</p>
+          <span class="go">View on Gumroad</span>
+        </a>
+        <a class="tool" href="https://sheetworklab.gumroad.com/l/etsy-seller-pricing-sheet">
+          <div class="top"><span class="price">$9</span></div>
+          <h3>Etsy Seller Pricing, Profit &amp; Material Sheet</h3>
+          <p>Materials, packaging, labour minutes and the real Etsy fee load — per listing.</p>
+          <span class="go">View on Gumroad</span>
+        </a>
+        <a class="tool" href="https://sheetworklab.gumroad.com/l/cafe-bakery-inventory-reorder">
+          <div class="top"><span class="price">$9</span></div>
+          <h3>Small Cafe &amp; Bakery Inventory &amp; Reorder Sheet</h3>
+          <p>A daily in/out log that turns into tomorrow’s order list.</p>
+          <span class="go">View on Gumroad</span>
+        </a>
+        <a class="tool" href="https://sheetworklab.gumroad.com/l/amazon-fba-shopify-margin-roas">
+          <div class="top"><span class="price">$12</span></div>
+          <h3>Amazon FBA &amp; Shopify Break-Even ROAS Calculator</h3>
+          <p>The break-even ROAS for each SKU, with the FBA fee and referral fee included.</p>
+          <span class="go">View on Gumroad</span>
+        </a>
+        <a class="tool" href="https://sheetworklab.gumroad.com/l/scm-warehouse-kpi-toolkit">
+          <div class="top"><span class="price">$19</span></div>
+          <h3>SCM &amp; Warehouse KPI Toolkit</h3>
+          <p>40 SKUs, a 100-line PO log, supplier OTIF grades, a 3PL audit and a dashboard.</p>
+          <span class="go">View on Gumroad</span>
+        </a>
+        <a class="tool more" href="https://sheetworklab.gumroad.com">
+          <div class="top"><span class="price">STORE</span></div>
+          <h3>All eight templates, one store</h3>
+          <p>New files land on Gumroad first. Free lead magnet included.</p>
+          <span class="go">Browse sheetworklab.gumroad.com</span>
+        </a>
+      </div>
+      <p style="margin-top:1.6rem;font-size:.9rem;color:var(--muted)">Every file: standalone <b>.xlsx</b> + PDF quick-start + README. Instant download, no account to create.</p>
+    </div>
+  </section>
+
+  <section id="why" class="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Built to be opened, not trusted</span>
+        <h2>A spreadsheet you can audit in an afternoon</h2>
+        <p>No macros means no antivirus warning, no “enable editing” dead end on a work laptop, and nothing you cannot read.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-item">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="#f7b13c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Standard functions only</h3>
+          <p>Built from functions every Excel since 2016 and every Google Sheets account already has. Nothing to install.</p>
+        </div>
+        <div class="why-item">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="#f7b13c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Inputs open, formulas locked</h3>
+          <p>The calculation sheet is protected without a password: type where it is blue, read where it is white, unprotect it if you want to change the model.</p>
+        </div>
+        <div class="why-item">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="#f7b13c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sample data that adds up</h3>
+          <p>Fictional SKUs, POs and suppliers, internally consistent, so the formulas can be checked before your own data goes near them.</p>
+        </div>
+        <div class="why-item">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="#f7b13c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>One licence, your whole team</h3>
+          <p>Single-company use with unlimited internal users. Not for resale — and the free edition carries the same terms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>Start with the free calculator</h2>
+          <p>Ten SKUs, three minutes to set up, and a reorder point you can defend in a meeting.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:.7rem">
+          <a class="btn btn-gold" href="https://github.com/sheetworklab/safety-stock-calculator">Download free</a>
+          <a class="btn btn-ghost" href="https://sheetworklab.gumroad.com">Browse the templates</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top" aria-label="SheetWork Lab home">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#1d3b62"/><rect x="18" y="18" width="64" height="64" rx="14" fill="#fff4e0"/><rect x="29" y="52" width="11" height="18" rx="3" fill="#1a2e4f"/><rect x="45" y="42" width="11" height="28" rx="3" fill="#1a2e4f"/><rect x="61" y="30" width="11" height="40" rx="3" fill="#fcb03e"/></svg>
+        <b>SheetWork Lab</b>
+      </a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="https://github.com/sheetworklab/safety-stock-calculator">Free calculator</a>
+        <a href="https://sheetworklab.gumroad.com">Gumroad store</a>
+        <a href="https://github.com/sheetworklab">GitHub</a>
+        <a href="mailto:sheetworklab@gmail.com">Contact</a>
+      </nav>
+    </div>
+    <p class="small">Zero-macro Excel and Google Sheets templates for small sellers and one-person ops teams. Free mini edition: single-company use, unlimited internal users, not for resale. Not financial or purchasing advice — the numbers are only as good as the demand and lead-time data you enter. Excel and Google Sheets are trademarks of their respective owners. © 2026 SheetWork Lab.</p>
+  </div>
+</footer>
+
+</body>
+</html>
